@@ -32,7 +32,8 @@ Built by IC Solutions.
   - amber for filling fast, or closing in 2 or 3 days
   - green for seats available, group discount or free
   - grey for registration closed or event over
-- A retro poster style picture of Bengaluru heads the event list and event pages. In the middle is a real photo of Vidhana Soudha, recoloured into an orange evening. Around it are drawn Bangalore Palace, the Lalbagh Glass House, a gopuram, UB City and the CBD towers, a Namma Metro train, tiled roof houses and rain trees. The drawn parts and the photo's size and place are set in `tools/skyline.py`, so edit that file and rerun it to change the picture.
+- **Top of the event list (option B, chosen by the branch):** the heading on the left and, on the right, a card for the next members-only event (member fee is the only category switched on) that is open for booking or opens soon, with date, time, venue, fee and a Register button. It moves on to the next one by itself. Events also open to non-members or students are never featured. When there is no such event, the card says new member events are coming soon.
+- A retro poster style picture of Bengaluru heads the event pages. In the middle is a real photo of Vidhana Soudha, recoloured into an orange evening. Around it are drawn Bangalore Palace, the Lalbagh Glass House, a gopuram, UB City and the CBD towers, a Namma Metro train, tiled roof houses and rain trees. The drawn parts and the photo's size and place are set in `tools/skyline.py`, so edit that file and rerun it to change the picture.
 
 **Admin** (`#/admin`, not linked from the public pages. On the live setup it moves to its own subdomain.)
 - **Two roles.** Admin sees everything. Manager sees only Registrations and Failed registrations (no dashboard, events, interest list or settings).

@@ -8,7 +8,7 @@ import { fromPrice, canShare } from '../lib/share.js'
 import ShareWhatsApp from '../components/ShareWhatsApp.jsx'
 import { dayNum, monShort, dowShort, monthKey, fmtTimeRange, fmtDateShort, rupees } from '../lib/format.js'
 import { AudienceChips, isStudentEvent } from '../components/ui.jsx'
-import Skyline from '../components/Skyline.jsx'
+import NextEventCard, { pickNextMemberEvent } from '../components/NextEventCard.jsx'
 import { seatsIndicator, closingIndicator, stateIndicator, Ind } from '../lib/availability.jsx'
 
 function topic(e) {
@@ -152,15 +152,22 @@ export default function EventList() {
   }, [upcoming])
 
   const openCount = events ? events.filter((e) => eventState(e, now) === 'open').length : 0
+  const nextMember = useMemo(
+    () => (events ? pickNextMemberEvent(events.map((e) => ({ ...e, state: eventState(e, now), ended: eventEnded(e, now) }))) : null),
+    [events, now],
+  )
 
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero-text">
-          <h1>Register for branch events</h1>
-          <p className="hero-sub">Seminars, study circles and SICASA events. Book for yourself or your whole team in one go.</p>
+      {/* Option B, chosen by the branch: heading on the left, the next members-only event on the right */}
+      <section className="hero hero-spot">
+        <div className="wrap hero-spot-in">
+          <div className="hero-text">
+            <h1>Register for branch events</h1>
+            <p className="hero-sub">Seminars, study circles and SICASA events. Book for yourself or your whole team in one go.</p>
+          </div>
+          {events && <NextEventCard event={nextMember} gstRate={gstRate} />}
         </div>
-        <Skyline variant="retro" />
       </section>
 
       <div className="wrap">
