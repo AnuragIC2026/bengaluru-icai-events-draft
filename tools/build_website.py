@@ -174,6 +174,7 @@ def head(title, desc):
 <link rel="icon" href="favicon.ico">
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>'''
@@ -223,6 +224,7 @@ def footer():
     li = lambda xs: ''.join(f'<li><a href="{e(h)}">{e(t)}</a></li>' for t, h in xs)
     return f'''
 <footer class="foot">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="foot-grid">
       <div>
@@ -280,48 +282,52 @@ def home():
 <section class="slider" aria-roledescription="carousel" aria-label="Highlights">
   <div class="slides">
     <div class="slide s-welcome on" aria-roledescription="slide" aria-label="1 of 4, Welcome">
+      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div>
       <div class="wrap">
         <div>
           <span class="s-kick">Since 1962, the largest branch of ICAI</span>
           <h1>Bengaluru's home for chartered accountants</h1>
-          <p class="s-text">Seminars, study circles, CPE and student courses from the Bengaluru Branch of ICAI.</p>
-          <div class="s-btns"><a class="btn btn-primary" href="#events">See upcoming events</a><a class="btn btn-ghost" href="https://cpe.icai.org/">Check your CPE hours</a></div>
+          <p class="s-text">Seminars, study circles, CPE and student courses from ICAI Bengaluru Branch (SIRC).</p>
+          <div class="s-btns"><a class="btn btn-grad" href="#events">See upcoming events</a><a class="btn btn-glass" href="https://cpe.icai.org/">Check your CPE hours</a></div>
         </div>
-        <div class="art"><div class="week"><h2>Coming up</h2><ul id="week-list"></ul></div></div>
+        <div class="art"><div class="orbit" aria-hidden="true"></div><div class="week glass"><h2>Coming up</h2><ul id="week-list"></ul></div></div>
       </div>
     </div>
     <div class="slide s-news" aria-roledescription="slide" aria-label="2 of 4, Newsletter">
+      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div>
       <div class="wrap">
         <div>
           <span class="s-kick">Branch newsletter</span>
           <p class="s-title">The November 2026 issue is out</p>
           <p class="s-text">Read this month's branch newsletter, or browse past issues.</p>
-          <div class="s-btns"><a class="btn btn-primary" href="{OLD}/home/newsLetterDetails?id=12088">Read the newsletter</a><a class="btn btn-ghost" href="{OLD}/home/newsLetterDetails?id=12088">Past issues</a></div>
+          <div class="s-btns"><a class="btn btn-grad" href="{OLD}/home/newsLetterDetails?id=12088">Read the newsletter</a><a class="btn btn-glass" href="{OLD}/home/newsLetterDetails?id=12088">Past issues</a></div>
         </div>
         <div class="art" aria-hidden="true">
-          <div class="cover cover-1"><small>Branch newsletter</small><b>October</b><i>2026</i><div class="bars"><span></span><span></span><span></span></div></div>
-          <div class="cover cover-2"><small>Branch newsletter</small><b>November</b><i>2026</i><div class="bars"><span></span><span></span><span></span></div></div>
+          <div class="cover cover-1 glass"><small>Branch newsletter</small><b>October</b><i>2026</i><div class="bars"><span></span><span></span><span></span></div></div>
+          <div class="cover cover-2 glass"><small>Branch newsletter</small><b>November</b><i>2026</i><div class="bars"><span></span><span></span><span></span></div></div>
         </div>
       </div>
     </div>
     <div class="slide s-wofa" aria-roledescription="slide" aria-label="3 of 4, WOFA 2026">
+      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div>
       <div class="wrap">
         <div>
           <span class="s-kick">World Forum of Accountants</span>
           <p class="s-title">WOFA 2026 in Visakhapatnam</p>
           <p class="s-text">Passes for the conference are open on ICAI's WOFA website.</p>
-          <div class="s-btns"><a class="btn btn-light" href="https://wofa.icai.org/register/pass">Get your pass</a></div>
+          <div class="s-btns"><a class="btn btn-grad" href="https://wofa.icai.org/register/pass">Get your pass</a></div>
         </div>
-        <div class="art" aria-hidden="true"><div class="pass"><div class="pass-main"><small>Conference pass</small><b>WOFA 2026</b><span>Visakhapatnam</span><div class="barcode"></div></div><div class="pass-stub"><b>ICAI</b></div></div></div>
+        <div class="art" aria-hidden="true"><div class="pass glass"><div class="pass-main"><small>Conference pass</small><b>WOFA 2026</b><span>Visakhapatnam</span><div class="barcode"></div></div><div class="pass-stub"><b>ICAI</b></div></div></div>
       </div>
     </div>
     <div class="slide s-team" aria-roledescription="slide" aria-label="4 of 4, Office bearers">
+      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div>
       <div class="wrap">
         <div>
           <span class="s-kick">Managing Committee, 2026-27</span>
           <p class="s-title">Meet your new office bearers</p>
           <p class="s-text">CA. Kavitha Paramesh is the Chairperson of the branch for 2026-27.</p>
-          <div class="s-btns"><a class="btn btn-primary" href="committee.html">Meet the committee</a><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=8fpXksWP5gw">Watch the investiture</a></div>
+          <div class="s-btns"><a class="btn btn-grad" href="committee.html">Meet the committee</a><a class="btn btn-glass" href="https://www.youtube.com/watch?v=8fpXksWP5gw">Watch the investiture</a></div>
         </div>
         <div class="art" aria-hidden="true"><div class="team">
           <span class="av av-sm av-1">TM</span><span class="av av-sm av-2">SN</span><span class="av av-lg">KP</span><span class="av av-sm av-3">NB</span><span class="av av-sm av-4">VG</span>
@@ -329,7 +335,7 @@ def home():
       </div>
     </div>
   </div>
-  <div class="s-bar"><div class="wrap">
+  <div class="s-bar"><div class="wrap"><div class="s-bar-in glass">
     <div class="s-tabs" aria-label="Choose a highlight">
       <button type="button" aria-selected="true">Welcome</button><button type="button" aria-selected="false">Newsletter</button><button type="button" aria-selected="false">WOFA 2026</button><button type="button" aria-selected="false">Office bearers</button>
     </div>
@@ -338,10 +344,11 @@ def home():
       <button class="pause" type="button" aria-label="Pause slides"></button>
       <button class="next" type="button" aria-label="Next slide">{ic("right")}</button>
     </div>
-  </div></div>
+  </div></div></div>
+  <div class="s-progress" aria-hidden="true"><i></i></div>
 </section>
 
-<section aria-labelledby="help-h">
+<section class="help-sec" aria-labelledby="help-h">
   <div class="wrap help">
     <div>
       <span class="rule" aria-hidden="true"></span>
@@ -378,9 +385,10 @@ def home():
 </section>
 
 <section class="chair" aria-labelledby="chair-h">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div class="chair-av" aria-hidden="true">KP</div>
-    <div>
+    <div class="chair-av glass" aria-hidden="true">KP</div>
+    <div class="chair-card glass">
       <small id="chair-h">From the Chairperson</small>
       <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
       <p class="who"><b>CA. Kavitha Paramesh</b>, Chairperson, 2026-27</p>
@@ -391,10 +399,10 @@ def home():
 
 <section class="stats" aria-label="The branch in numbers">
   <div class="wrap">
-    <div class="stat"><b>1962</b><span>Year the branch was founded</span></div>
-    <div class="stat"><b>20,000+</b><span>Members</span></div>
-    <div class="stat"><b>40,000+</b><span>CA students</span></div>
-    <div class="stat"><b>3</b><span>Centres across the city</span></div>
+    <div class="stat"><b data-to="1962" data-plain>1962</b><span>Year the branch was founded</span></div>
+    <div class="stat"><b data-to="20000" data-suffix="+">20,000+</b><span>Members</span></div>
+    <div class="stat"><b data-to="40000" data-suffix="+">40,000+</b><span>CA students</span></div>
+    <div class="stat"><b data-to="3">3</b><span>Centres across the city</span></div>
   </div>
 </section>
 
@@ -416,7 +424,7 @@ def home():
   </div>
 </section>
 
-<section class="events-sec" aria-labelledby="ob-h">
+<section class="people-sec" aria-labelledby="ob-h">
   <div class="wrap">
     <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ob-h">Office bearers, 2026-27</h2><p>The Managing Committee leads the branch's programmes and services.</p></div><a class="more" href="committee.html">Full Managing Committee {ic("right")}</a></div>
     <div class="people">{people}</div>
@@ -433,7 +441,7 @@ def home():
 
 
 def band(title, crumb, intro):
-    return f'''<div class="band"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>{e(crumb)}</span></nav><h1>{e(title)}</h1><p>{e(intro)}</p></div></div>'''
+    return f'''<div class="band"><div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>{e(crumb)}</span></nav><h1>{e(title)}</h1><p>{e(intro)}</p></div></div>'''
 
 
 def about():
@@ -465,17 +473,18 @@ def about():
   <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ce-h">Our centres</h2></div><a class="more" href="contact.html">Contact the branch {ic("right")}</a></div>
   <div class="centres">{centres}</div>
 </div></section>'''
-    page('about.html', f'About the branch | {BRANCH}', 'History of the Bengaluru Branch of ICAI, set up in 1962, and what it does for members and students.', 'about', body)
+    page('about.html', f'About the branch | {BRANCH}', 'History of ICAI Bengaluru Branch (SIRC), set up in 1962, and what it does for members and students.', 'about', body)
 
 
 def committee():
     bear = ''.join(f'<div class="person"><div class="p-av" aria-hidden="true">{initials(n)}</div><b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
     mem = ''.join(f'<div class="person"><div class="p-av" aria-hidden="true">{initials(n)}</div><b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in MEMBERS)
     body = band('Managing Committee, 2026-27', 'Managing Committee', 'The elected committee that runs the branch, its programmes and its services for the year.') + f'''
-<section class="chair" aria-labelledby="chair-h">
+<section class="chair compact" aria-labelledby="chair-h">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div class="chair-av" aria-hidden="true">KP</div>
-    <div>
+    <div class="chair-av glass" aria-hidden="true">KP</div>
+    <div class="chair-card glass">
       <small id="chair-h">Chairperson, 2026-27</small>
       <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
       <p class="who"><b>CA. Kavitha Paramesh</b></p>
@@ -487,12 +496,12 @@ def committee():
   <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ob-h">Office bearers</h2></div></div>
   <div class="people">{bear}</div>
 </div></section>
-<section class="events-sec" aria-labelledby="mm-h"><div class="wrap">
+<section class="people-sec" aria-labelledby="mm-h"><div class="wrap">
   <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="mm-h">Committee members</h2></div></div>
   <div class="people">{mem}</div>
   <p class="people-note">Names and roles as listed by ICAI on <a href="https://bengaluru.icai.org/ClntAbout/Office_Bearers">bengaluru.icai.org</a>. Photos will be added once the branch shares them.</p>
 </div></section>'''
-    page('committee.html', f'Managing Committee | {BRANCH}', 'Office bearers and members of the Managing Committee of the Bengaluru Branch of ICAI for 2026-27.', 'about', body)
+    page('committee.html', f'Managing Committee | {BRANCH}', 'Office bearers and members of the Managing Committee of ICAI Bengaluru Branch (SIRC) for 2026-27.', 'about', body)
 
 
 def contact():
@@ -523,7 +532,7 @@ def contact():
   <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ce-h">Our centres</h2><p>Open Google Maps for directions to each centre.</p></div></div>
   <div class="centres">{centres}</div>
 </div></section>'''
-    page('contact.html', f'Contact | {BRANCH}', 'Address, phone, email and centres of the Bengaluru Branch of ICAI.', 'contact', body)
+    page('contact.html', f'Contact | {BRANCH}', 'Address, phone, email and centres of ICAI Bengaluru Branch (SIRC).', 'contact', body)
 
 
 if __name__ == '__main__':

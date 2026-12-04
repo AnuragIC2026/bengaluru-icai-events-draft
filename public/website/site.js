@@ -83,9 +83,14 @@
       })
       tabBtns.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)))
     }
+    const bar = $('.s-progress i', slider)
     const run = () => {
       clearInterval(timer)
-      if (!paused && !hover) timer = setInterval(() => show(i + 1), 7000)
+      if (bar) { bar.classList.remove('run'); void bar.offsetWidth }
+      if (!paused && !hover) {
+        timer = setInterval(() => { show(i + 1); if (bar) { bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run') } }, 7000)
+        if (bar) bar.classList.add('run')
+      }
     }
     const setPaused = (p) => {
       paused = p
@@ -188,5 +193,51 @@
       const msg = $('.nl-msg')
       msg.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Thanks. Sign ups will start when the new website goes live.' : 'Please enter a valid email address.'
     })
+  }
+
+  // ---- scroll reveal ----
+  const revealSel = '.sec-head, .task, .ev, .card, .person, .centre, .stat, .notices li, .newsl, .courses, .facts li, .prose, .chair-card, .chair-av'
+  const items = $$(revealSel).filter((el) => !el.closest('.slider') && !el.closest('[role="tabpanel"][hidden]'))
+  if ('IntersectionObserver' in window && !reduce) {
+    const groups = new Map()
+    items.forEach((el) => {
+      const key = el.parentElement
+      const n = (groups.get(key) || 0)
+      groups.set(key, n + 1)
+      el.style.setProperty('--d', `${Math.min(n, 6) * 0.07}s`)
+      el.classList.add('reveal')
+    })
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return
+        en.target.classList.add('in')
+        io.unobserve(en.target)
+      })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    items.forEach((el) => io.observe(el))
+  }
+
+  // ---- count up the branch numbers when they come into view ----
+  const nums = $$('[data-to]')
+  if (nums.length && 'IntersectionObserver' in window && !reduce) {
+    const fmt = (n, el) => (el.hasAttribute('data-plain') ? String(n) : n.toLocaleString('en-IN')) + (el.dataset.suffix || '')
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return
+        const el = en.target
+        io2.unobserve(el)
+        const to = Number(el.dataset.to)
+        const from = el.hasAttribute('data-plain') ? Math.max(0, to - 60) : 0
+        const t0 = performance.now(), dur = 1400
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / dur)
+          const eased = 1 - Math.pow(1 - k, 3)
+          el.textContent = fmt(Math.round(from + (to - from) * eased), el)
+          if (k < 1) requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      })
+    }, { threshold: 0.6 })
+    nums.forEach((el) => io2.observe(el))
   }
 }
