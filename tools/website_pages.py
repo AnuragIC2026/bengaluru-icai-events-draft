@@ -8,8 +8,11 @@ def clean(t):
     t = str(t)
     t = re.sub(r'(\d)\s*[' + EN + EM + r']\s*(\d)', r'\1 to \2', t)
     t = re.sub(r'\s*[' + EN + EM + r']\s*$', ' to date', t)
-    t = re.sub(r'\s+[' + EN + EM + r']\s+', ' - ', t)
-    return t.replace(EN, '-').replace(EM, '-')
+    t = re.sub(r'\s*[' + EN + EM + r']\s*', ' - ', t)
+    t = re.sub(r'\s+([,.;:!?)])', r'\1', t)
+    t = re.sub(r'([(\u201c])\s+', r'\1', t)
+    t = re.sub(r'\s+(\u201d)', r'\1', t)
+    return t
 
 
 def inline(t):
@@ -24,7 +27,8 @@ def inline(t):
             out.append(f'<a href="{e(fix_link(href))}">{e(clean(m.group(1)))}</a>')
         pos = m.end()
     out.append(e(clean(t[pos:])))
-    return ''.join(out).strip()
+    html_out = ''.join(out).strip()
+    return re.sub(r'(</a>)\s+([,.;:!?)])', r'\1\2', html_out)
 
 
 LINKS = {'https://bangaloreicai.org/home/privacy_policy': 'privacy-policy.html', 'https://bangaloreicai.org/home/cancellation_policy': 'cancellation-policy.html',
@@ -146,6 +150,8 @@ def hero(title, crumbs, intro, kick='', ctas=(), tone='indigo', art=''):
 
 
 def layout(main, group, current, extra_side=''):
+    if '<h2' not in main.split('<aside')[0]:
+        main = f'<h2 class="sr-only">{e(next((t for t, h in GROUPS[group][1] if h == current), "Details"))}</h2>' + main
     return f'''<section class="inner"><div class="wrap with-side"><div class="main-col">{main}</div>
 <aside class="side-col">{subnav(group, current)}{extra_side}{HELPCARD}</aside></div></section>'''
 
@@ -258,7 +264,7 @@ def roll():
         per = clean(r['period'])
         star = per.startswith('*')
         per = per.lstrip('*')
-        rows.append(f'<tr><td class="per"><span>{e(per)}</span>{"<sup title=as-recorded>*</sup>" if star else ""}</td><td>{e(r["chair"])}</td><td>{e(r["sec"]) or "<span class=muted>Not listed</span>"}</td></tr>')
+        rows.append(f'<tr><td class="per"><span>{e(per)}{"<sup>*</sup>" if star else ""}</span></td><td data-label="Chairman">{e(r["chair"])}</td><td data-label="Secretary">{e(r["sec"]) or "<span class=muted>Not listed</span>"}</td></tr>')
     rows.reverse()
     main = f'''<div class="tool-row"><label class="search">{ic("search")}<span class="sr-only">Search the roll</span><input type="search" placeholder="Search by name or year" data-search="#roll-t tbody tr"></label><span class="muted count" data-count-of="#roll-t tbody tr">{len(rows)} terms</span></div>
 <div class="tbl roll"><table id="roll-t"><caption class="sr-only">Chairmen and Secretaries of the branch since 1962</caption><thead><tr><th scope="col">Term</th><th scope="col">Chairman</th><th scope="col">Secretary</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
@@ -435,19 +441,19 @@ def itt_pages():
     main = f'''<div class="prose wide">{md(cut(t, "## ICITSS", "Important notice"))}</div>
 {note("<b>Important notice.</b> No new batches are released on 8 March. Registration is through the Cloud Campus portal only.", "warn")}
 {facts([("Centres", "Vasanth Nagar (Branch) and Basavanagudi (South Centre)"), ("Fee", "Rs. 6,500"), ("Seats", "First come, first served. Classes run depending on batch strength"), ("Advanced IT", "AICITSS classes are physical classes in Bengaluru")])}
-<div class="prose wide">{md(cut(t, "### Documents to submit", "[Click here"))}<p class="muted small">* Mandatory</p></div>
+<div class="prose wide" id="docs">{md(cut(t, "### Documents to submit", "[Click here"))}</div>
 {ctas(("Register on the Cloud Campus portal", REG), ("About the ITT course", "itt.html"))}'''
     course_page('itt-registration.html', 'itt', 'ITT registration', [('Students', None), ('ITT', 'itt.html'), ('Registration', None)], 'Register for ICITSS (ITT) through the Cloud Campus portal.',
-                'Registration is open', main, ctas_=[('Register on the portal', REG), ('Documents needed', '#main')])
+                'Registration is open', main, ctas_=[('Register on the portal', REG), ('Documents needed', '#docs')])
 
     rs = C['results']
     marks = [r['marks'] for r in rs]
-    rows = ''.join(f'<tr data-n="{r["n"]}" data-m="{r["marks"]}" data-name="{e(r["name"].lower())}"><td>{r["n"]}</td><td>{e(r["reg"])}</td><td>{e(r["name"])}</td><td class="num"><span class="mk{" ok" if r["marks"] >= 35 else ""}">{r["marks"]}</span></td></tr>' for r in rs)
+    rows = ''.join(f'<tr data-n="{r["n"]}" data-m="{r["marks"]}" data-name="{e(r["name"].lower())}"><td>{r["n"]}</td><td class="reg">{e(r["reg"])}</td><td>{e(r["name"])}<small class="reg-sm">{e(r["reg"])}</small></td><td class="num"><span class="mk{" ok" if r["marks"] >= 35 else ""}">{r["marks"]}</span></td></tr>' for r in rs)
     main = f'''<div class="sec-head flat"><div><span class="tag">Module 2 held on 11 October 2022</span><h2>Batch 1061, Re-Module 2</h2></div></div>
 <ul class="kstats"><li><b>{len(rs)}</b><span>Students</span></li><li><b>{max(marks)}</b><span>Highest score</span></li><li><b>{sum(marks) / len(marks):.1f}</b><span>Average score</span></li><li><b>{sum(1 for m in marks if m >= 35)}</b><span>Scored 35 or more</span></li></ul>
 <div class="tool-row"><label class="search">{ic("search")}<span class="sr-only">Search results</span><input type="search" placeholder="Search by name or registration number" data-search="#res-t tbody tr"></label>
-<div class="seg" role="group" aria-label="Sort" data-sort="#res-t"><button type="button" aria-pressed="true" data-k="n">Original order</button><button type="button" aria-pressed="false" data-k="m">Highest score</button><button type="button" aria-pressed="false" data-k="name">Name A to Z</button></div></div>
-<div class="tbl"><table id="res-t"><caption class="sr-only">ITT Re-Module 2 results, batch 1061</caption><thead><tr><th scope="col">#</th><th scope="col">Registration no.</th><th scope="col">Student name</th><th scope="col" class="num">Module 2 marks</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="seg" role="group" aria-label="Sort" data-sort="#res-t"><button type="button" aria-pressed="true" data-k="n">Original</button><button type="button" aria-pressed="false" data-k="m">Top score</button><button type="button" aria-pressed="false" data-k="name">A to Z</button></div></div>
+<div class="tbl"><table id="res-t"><caption class="sr-only">ITT Re-Module 2 results, batch 1061</caption><thead><tr><th scope="col">#</th><th scope="col" class="reg">Registration no.</th><th scope="col">Student name</th><th scope="col" class="num">Module 2 marks</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="empty-msg" hidden>No student matches your search.</p>'''
     course_page('itt-results.html', 'itt', 'ITT results', [('Students', None), ('ITT', 'itt.html'), ('Results', None)], 'Search your ITT module result by name or registration number.',
                 'Batch 1061, Re-Module 2', main, ctas_=[('ITT certificate', 'itt-certificate.html')])
@@ -468,9 +474,9 @@ def itt_pages():
 <div class="two-col"><div class="card"><h3>Instructions</h3><ul class="dots"><li>Formal dress is required for tests and exams.</li><li>ID cards are mandatory. You will not be allowed into the exam hall without one.</li><li>Arrive at the premises on time, not earlier.</li></ul></div>
 <div class="card"><h3>Passing criteria</h3><ul class="kfacts mini"><li><span>Each module test and the online exam</span><b>50%</b></li><li><span>Aggregate to pass ITT</span><b>60%</b></li></ul></div></div>
 <div class="card venue">{ic("pin")}<div><h3>Venue for the online exam</h3><p>Basavanagudi Branch (South Centre), Sanjay Towers, 216 Subbarama Chetty Road, Bengaluru 560004. Phone <a href="tel:+918026621434">080 2662 1434</a>.</p></div></div>
-<h2 class="h-sec">Subjects of ICITSS ITT (PDF files)</h2>{subj_html}'''
+<h2 class="h-sec" id="subjects">Subjects of ICITSS ITT (PDF files)</h2>{subj_html}'''
     course_page('itt-module-test.html', 'itt', 'Module test and online exam', [('Students', None), ('ITT', 'itt.html'), ('Module test', None)], 'Exam dates, instructions and study material for ITT.',
-                'ICITSS, ITT exams', main, ctas_=[('Study material', '#main')])
+                'ICITSS, ITT exams', main, ctas_=[('Study material', '#subjects')])
 
     # Advanced ITT
     t = C['raw_advanced_itt']
@@ -508,24 +514,34 @@ def oc_gmcs():
     t = C['raw_orientation_course']
     body_t = cut(t, '## Objectives', '## Register')
     main = f'''{facts([("Duration", "15 days"), ("Total hours", "90 hours"), ("Batch size", "50 students"), ("Fee", "Rs. 7,000 per student")])}
-<div class="prose wide">{md(body_t)}</div>
+<div class="prose wide" id="details">{md(body_t)}</div>
 <div class="card venue">{ic("pin")}<div><h3>Register</h3><p>Registration is through the Cloud Campus portal only. ICAI Bhawan, 16/O Millers Tank Bed Area, Vasanth Nagar, Bengaluru 560052.</p></div></div>
 {ctas(("Register on the Cloud Campus portal", REG), ("Course details (PDF)", "http://bangaloreicai.org/downloads/ipcc.pdf"))}'''
     course_page('orientation.html', 'courses', 'ICITSS Orientation Course', [('Students', None), ('Orientation Course', None)], 'A 15 day full time course to groom you as a CA professional.',
-                'ICITSS, IPCC orientation', main, ctas_=[('Register on the portal', REG), ('Course details', '#main')])
+                'ICITSS, IPCC orientation', main, ctas_=[('Register on the portal', REG), ('Course details', '#details')])
 
     t = C['raw_gmcs']
     body_t = cut(t, '## Objectives', 'Fees\n')
     forms = re.findall(r'- \[(.+?)\]\(([^)]+)\)', cut(t, 'Application forms'))
     main = f'''{facts([("Duration", "15 days, full time"), ("Total hours", "90 hours"), ("Batch size", "50 students"), ("Fee", "Rs. 7,000 per student")])}
-<div class="prose wide">{md(body_t)}</div>
+<div class="prose wide" id="learn">{md(body_t)}</div>
 <h2 class="h-sec">Application forms</h2><ul class="course-list">{"".join(f'<li><a href="{e(h)}">{ic("file")}<span>{e(clean(n))}</span><small class="pdf">PDF</small></a></li>' for n, h in forms)}</ul>
 {ctas(("Register on the Cloud Campus portal", REG))}'''
     course_page('gmcs.html', 'courses', 'General Management and Communication Skills', [('Students', None), ('GMCS', None)], 'A 15 day full time course for CA students in the last 12 months of practical training.',
-                'GMCS I and GMCS II', main, ctas_=[('Register on the portal', REG), ('What you will learn', '#main')])
+                'GMCS I and GMCS II', main, ctas_=[('Register on the portal', REG), ('What you will learn', '#learn')])
 
 
 # ---------- Library ----------
+ACRONYMS = {'GST', 'SICASA', 'ICAI', 'AI', 'SA', 'ISA', 'FEMA', 'ICDS', 'IND', 'AS', 'TDS', 'CA'}
+
+
+def tidy_caps(t):
+    t = t.replace('ACCUNTANCY', 'ACCOUNTANCY')
+    if t != t.upper() or len(t) < 4:
+        return t
+    return ' '.join(w if w in ACRONYMS else (w.lower() if w.lower() in ('and', 'in', 'of', 'on', 'the') else w.title()) for w in t.split())
+
+
 MONTHS = 'January February March April May June July August September October November December'.split()
 
 
@@ -534,11 +550,10 @@ def lib_title(kind, t):
     if kind in ('branch', 'sicasa'):
         m = re.search(r'(' + '|'.join(MONTHS) + r')\s*-?\s*(\d{4})', t, re.I)
         return f'{m.group(1).title()} {m.group(2)}' if m else t
-    if kind == 'annual':
-        return re.sub(r' Annual Report & Financial Statements$', '', t)
-    if kind == 'activity':
-        return re.sub(r' Activity Report$', '', t)
-    return t
+    if kind in ('annual', 'activity'):
+        m = re.search(r'(19|20)\d\d', t)
+        return m.group(0) if m else t
+    return tidy_caps(t)
 
 
 def lib_page(fname, kind, items, title, intro, kick, label):
@@ -549,7 +564,7 @@ def lib_page(fname, kind, items, title, intro, kick, label):
         if kind == 'background':
             m = re.match(r'(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(.*)', name)
             date = f'{int(m.group(1))} {MONTHS[int(m.group(2)) - 1][:3]} {m.group(3)}' if m else ''
-            name = re.sub(r'\s*Background Material$', '', m.group(4) if m else name)
+            name = tidy_caps(re.sub(r'\s*Background Material$', '', m.group(4) if m else name))
             cards.append(f'<a class="doc" href="{e(url)}"><span class="doc-ic">{ic("file")}</span><span><b>{e(name)}</b><small>{e(date or "Background material")}</small></span>{ic("right", "chev")}</a>')
             continue
         im = it['img']
@@ -560,7 +575,8 @@ def lib_page(fname, kind, items, title, intro, kick, label):
     main = f'''<div class="tool-row"><label class="search">{ic("search")}<span class="sr-only">Search</span><input type="search" placeholder="Search by keyword" data-search="#lib > *"></label><span class="muted count">{len(items)} items</span></div>
 <div id="lib">{grid}</div><p class="empty-msg" hidden>Nothing matches your search.</p>
 {note("Showing the latest items. Older issues are on the <a href='https://bangaloreicai.org/home/newsLetters?category=0'>branch library</a>.")}'''
-    body = hero(title, [('Resources', None), (title, None)], intro, kick=kick, tone='violet') + layout(main, 'library' if kind != 'sicasa' else 'sicasa', fname)
+    crumbs = [('Students', None), ('SICASA', 'sicasa.html'), (title, None)] if kind == 'sicasa' else [('Resources', None), (title, None)]
+    body = hero(title, crumbs, intro, kick=kick, tone='violet') + layout(main, 'library' if kind != 'sicasa' else 'sicasa', fname)
     page(fname, f'{title} | {BRANCH}', intro, 'resources' if kind != 'sicasa' else 'students', body)
 
 
@@ -573,11 +589,11 @@ def library():
 
 
 def tube():
-    cards = ''.join(f'<a class="album" href="{e(a["url"])}"><span class="album-cv">{figimg(a["img"], a["title"])}<span class="play">{ic("yt")}</span></span><span class="album-tx"><b>{e(clean(a["title"]).title() if a["title"].isupper() else clean(a["title"]))}</b><small>{a["count"]:,} videos</small></span></a>' for a in C['tube'])
+    cards = ''.join(f'<a class="album" href="{e(a["url"])}"><span class="album-cv">{figimg(a["img"], a["title"])}<span class="play">{ic("yt")}</span></span><span class="album-tx"><b>{e(tidy_caps(clean(a["title"])))}</b><small>{a["count"]:,} videos</small></span></a>' for a in C['tube'])
     main = f'''<div class="sec-head flat"><div><h2>Video albums</h2><p>Workshops, seminars and study circle meetings, recorded by the branch.</p></div></div>
-<div class="albums">{cards}</div>{ctas(("Open the YouTube channel", "https://www.youtube.com/channel/UC3P24xZySPcyEz3YJmw3qQQ"), ("Live TV", "live-tv.html"))}'''
+<div class="albums" id="albums">{cards}</div>{ctas(("Open the YouTube channel", "https://www.youtube.com/channel/UC3P24xZySPcyEz3YJmw3qQQ"), ("Live TV", "live-tv.html"))}'''
     body = hero('ICAI Tube', [('Resources', None), ('ICAI Tube', None)], 'Watch the workshops, seminars and study circle meetings of the branch, organised in albums.',
-                kick='Video library', ctas=[('Browse albums', '#main'), ('YouTube channel', 'https://www.youtube.com/channel/UC3P24xZySPcyEz3YJmw3qQQ')], tone='rose') + layout(main, 'library', 'icai-tube.html')
+                kick='Video library', ctas=[('Browse albums', '#albums'), ('YouTube channel', 'https://www.youtube.com/channel/UC3P24xZySPcyEz3YJmw3qQQ')], tone='rose') + layout(main, 'library', 'icai-tube.html')
     page('icai-tube.html', f'ICAI Tube | {BRANCH}', 'Video albums of seminars and study circle meetings of ICAI Bengaluru Branch (SIRC).', 'resources', body)
 
 
@@ -646,12 +662,12 @@ def branch_contacts():
         if len(cells) != 3:
             continue
         dep, num, mail = cells
-        dep = re.sub(r'([a-z])([A-Z])', r'\1<br><small>\2', e(dep), count=1) + ('</small>' if re.search(r'[a-z][A-Z]', dep) else '')
+        dep = re.sub(r'([a-z)])([A-Z])', r'\1<br><small>\2', e(dep), count=1) + ('</small>' if re.search(r'[a-z)][A-Z]', dep) else '')
         nums = re.findall(r'(?:Mob: )?\d{3,5}-?\d{6,8}|\d{10}', num)
         num_h = '<br>'.join(f'<a href="tel:{n.replace("Mob: ", "").replace("-", "")}">{e(n)}</a>' for n in nums) if nums else '<span class="muted">-</span>'
         mails = re.findall(r'[\w.]+@[\w.]+?\.(?:org|com)', mail)
         mail_h = '<br>'.join(f'<a href="mailto:{m}">{m}</a>' for m in mails) if mails else '<span class="muted">-</span>'
-        rows.append(f'<tr><td>{dep}</td><td>{num_h}</td><td>{mail_h}</td></tr>')
+        rows.append(f'<tr><td class="dep">{dep}</td><td data-label="Phone">{num_h}</td><td data-label="Email">{mail_h}</td></tr>')
     main = f'''<div class="tool-row"><label class="search">{ic("search")}<span class="sr-only">Search departments</span><input type="search" placeholder="Search departments, numbers or emails" data-search="#dir-t tbody tr:not(.grp)"></label></div>
 <div class="tbl dir"><table id="dir-t"><caption class="sr-only">Department contacts</caption><thead><tr><th scope="col">Department</th><th scope="col">Phone</th><th scope="col">Email</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <p class="empty-msg" hidden>No department matches your search.</p><p class="muted small">Library timing is 8 am to 8 pm. Timings can change.</p>
