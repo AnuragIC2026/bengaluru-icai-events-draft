@@ -152,6 +152,15 @@ ABOUT = [
 ]
 
 
+PHOTOS = {'Kavitha Paramesh': 'img/kavitha-paramesh-sq.jpg'}
+
+
+def avatar(name):
+    if name in PHOTOS:
+        return f'<div class="p-av has-photo" aria-hidden="true"><img src="{PHOTOS[name]}" alt="" width="320" height="320" loading="lazy"></div>'
+    return f'<div class="p-av" aria-hidden="true">{initials(name)}</div>'
+
+
 def initials(name):
     parts = [p for p in name.replace('.', ' ').split() if p[0].isalpha()]
     return (parts[0][0] + parts[-1][0]).upper() if len(parts) > 1 else parts[0][:2].upper()
@@ -270,7 +279,7 @@ def home():
     notices = ''.join(f'<li><a href="{e(h)}"><span class="ic">{ic("mega")}</span><span><b>{e(t)}</b>{"<span class=new>New</span>" if new else ""}<small>{e(s)}</small></span>{ic("right", "chev")}</a></li>' for t, s, h, new in NOTICES)
     courses = ''.join(f'<li><a href="{e(h)}"><b>{e(t)}</b><span class="fee">{f}</span><small>{e(s)}</small><small class="dur">15 days</small></a></li>' for t, f, s, h in COURSES)
     quick = ''.join(f'<a href="{e(h)}"><span class="ic">{ic(icon)}</span>{e(t)}</a>' for icon, t, h in QUICK)
-    people = ''.join(f'<div class="person"><div class="p-av" aria-hidden="true">{initials(n)}</div><b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
+    people = ''.join(f'<div class="person">{avatar(n)}<b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
     centres = ''.join(f'<div class="centre"><span class="pin">{ic("pin")}</span><h3>{e(n)}</h3><p>{e(a)}</p><a class="more" href="{e(m)}">Get directions {ic("right")}</a></div>' for n, a, _, m in CENTRES)
     body = f'''
 <div class="ticker"><div class="wrap">
@@ -314,10 +323,10 @@ def home():
         <div>
           <span class="s-kick">World Forum of Accountants</span>
           <p class="s-title">WOFA 2026 in Visakhapatnam</p>
-          <p class="s-text">Passes for the conference are open on ICAI's WOFA website.</p>
+          <p class="s-text">16 to 18 December 2026 at the ICAI Convention Arena, Rushikonda, Visakhapatnam. Passes are on ICAI's WOFA website.</p>
           <div class="s-btns"><a class="btn btn-grad" href="https://wofa.icai.org/register/pass">Get your pass</a></div>
         </div>
-        <div class="art" aria-hidden="true"><div class="pass glass"><div class="pass-main"><small>Conference pass</small><b>WOFA 2026</b><span>Visakhapatnam</span><div class="barcode"></div></div><div class="pass-stub"><b>ICAI</b></div></div></div>
+        <div class="art"><figure class="banner glass"><img src="img/wofa-2026-banner.jpg" alt="WOFA 2026 banner: World Forum of Accountants, 16 to 18 December 2026, ICAI Convention Arena, Visakhapatnam" width="1400" height="594" loading="lazy"></figure></div>
       </div>
     </div>
     <div class="slide s-team" aria-roledescription="slide" aria-label="4 of 4, Office bearers">
@@ -330,7 +339,7 @@ def home():
           <div class="s-btns"><a class="btn btn-grad" href="committee.html">Meet the committee</a><a class="btn btn-glass" href="https://www.youtube.com/watch?v=8fpXksWP5gw">Watch the investiture</a></div>
         </div>
         <div class="art" aria-hidden="true"><div class="team">
-          <span class="av av-sm av-1">TM</span><span class="av av-sm av-2">SN</span><span class="av av-lg">KP</span><span class="av av-sm av-3">NB</span><span class="av av-sm av-4">VG</span>
+          <span class="av av-sm av-1">TM</span><span class="av av-sm av-2">SN</span><span class="av av-lg has-photo"><img src="img/kavitha-paramesh-sq.jpg" alt="" width="320" height="320" loading="lazy"></span><span class="av av-sm av-3">NB</span><span class="av av-sm av-4">VG</span>
         </div></div>
       </div>
     </div>
@@ -387,7 +396,7 @@ def home():
 <section class="chair" aria-labelledby="chair-h">
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div class="chair-av glass" aria-hidden="true">KP</div>
+    <div class="chair-av has-photo" aria-hidden="true"><img src="img/kavitha-paramesh.jpg" alt="" width="560" height="700" loading="lazy"></div>
     <div class="chair-card glass">
       <small id="chair-h">From the Chairperson</small>
       <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
@@ -477,13 +486,13 @@ def about():
 
 
 def committee():
-    bear = ''.join(f'<div class="person"><div class="p-av" aria-hidden="true">{initials(n)}</div><b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
-    mem = ''.join(f'<div class="person"><div class="p-av" aria-hidden="true">{initials(n)}</div><b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in MEMBERS)
+    bear = ''.join(f'<div class="person">{avatar(n)}<b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
+    mem = ''.join(f'<div class="person">{avatar(n)}<b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in MEMBERS)
     body = band('Managing Committee, 2026-27', 'Managing Committee', 'The elected committee that runs the branch, its programmes and its services for the year.') + f'''
 <section class="chair compact" aria-labelledby="chair-h">
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div class="chair-av glass" aria-hidden="true">KP</div>
+    <div class="chair-av has-photo" aria-hidden="true"><img src="img/kavitha-paramesh.jpg" alt="" width="560" height="700" loading="lazy"></div>
     <div class="chair-card glass">
       <small id="chair-h">Chairperson, 2026-27</small>
       <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
