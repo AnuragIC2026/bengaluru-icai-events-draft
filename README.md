@@ -62,6 +62,10 @@ Built by IC Solutions.
 
 Test logins are shown on the login page.
 
+## Main website (trial version)
+
+A trial of the branch's main website, built on the same look as the portal, so the client can compare it with the developer's version. It is plain HTML in `public/website/` (home, about, Managing Committee, contact), built by `python3 tools/build_website.py`, and published with the portal at `<portal link>/website/`. Upcoming events come from the same events file as the portal, and Register buttons open the portal. Content is taken from bangaloreicai.org and bengaluru.icai.org. Office bearers show initials until the branch shares official photos.
+
 ## Brand
 
 - Font: Manrope, the closest free match to the lettering in the branch logo on bengaluru.icai.org (the logo is an image, so its exact font is not known).
