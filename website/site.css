@@ -836,6 +836,52 @@ dialog.lb::backdrop { background: rgba(10,12,34,.88); backdrop-filter: blur(6px)
   .gi span { opacity: 1; transform: none; font-size: 12px; padding: 22px 8px 8px; }
 }
 
+/* touch and readability fixes */
+.crumbs { align-items: center; row-gap: 0; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; }
+.more { padding: 6px 0; }
+.pdf { font-size: 12.5px; }
+.cnt, .new, .role { font-size: 13px !important; }
+.clip-tx small { font-size: 13px; }
+.roll sup { font-size: 13px; }
+.s-tabs button::before { inset: -16px -6px; }
+@media (max-width: 760px) {
+  .gi span { font-size: 12.5px; }
+  .util-r a, .soc a { min-height: 36px; }
+}
+
+/* mobile review fixes */
+.scard img { height: auto; }
+.tbl td a { overflow-wrap: anywhere; }
+.dir td a[href^="tel"] { white-space: nowrap; }
+@media (max-width: 760px) {
+  .slide { align-items: flex-start; }
+  .roll table, .roll tbody, .dir table, .dir tbody { display: block; }
+  .roll thead, .dir thead { display: none; }
+  .roll tr, .dir tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 16px; border-bottom: 1px solid #EEF0F6; }
+  .roll td, .dir td { border: 0; padding: 0; }
+  .roll td[data-label]::before, .dir td[data-label]::before { content: attr(data-label); display: inline-block; min-width: 82px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .roll tr td.per { margin-bottom: 4px; }
+  .dir td.dep { font-weight: 700; }
+  .dir tr.grp { display: block; background: #FFF7EC; padding: 10px 16px; }
+  .dir tr.grp th { background: none; padding: 0; }
+  .gi { background: #fff; border: 1px solid var(--line); }
+  .gi span { position: static; opacity: 1; transform: none; background: none; color: var(--ink); padding: 8px 10px 10px; font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .gi:hover img { transform: none; }
+  .clip-tx { flex-direction: column; gap: 0; }
+}
+
+.gi { text-decoration: none; }
+.reg-sm { display: none; }
+@media (max-width: 760px) {
+  .gi { padding-bottom: 10px; }
+  .gi span { padding: 8px 10px 0; }
+}
+@media (max-width: 480px) {
+  #res-t .reg { display: none; }
+  .reg-sm { display: block; color: var(--muted); font-size: 13px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
