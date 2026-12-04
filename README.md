@@ -64,7 +64,13 @@ Test logins are shown on the login page.
 
 ## Main website (trial version)
 
-A trial of the branch's main website, built on the same look as the portal, so the client can compare it with the developer's version. It is plain HTML in `public/website/` (home, about, Managing Committee, contact), built by `python3 tools/build_website.py`, and published with the portal at `<portal link>/website/`. Upcoming events come from the same events file as the portal, and Register buttons open the portal. Content is taken from bangaloreicai.org and bengaluru.icai.org. Office bearers show initials until the branch shares official photos.
+A trial of the branch's main website, so the client can compare it with the developer's version. It is plain HTML in `public/website/`, published with the portal at `<portal link>/website/`. It has 38 pages, covering every page of the reference site (icai-revamp.netlify.app): about, Managing Committee, Roll of Honour, Chairperson's desk, media corner, gallery, member and student events, MDP, FNFE, member courses, the four payment policies, SICASA, ITT and Advanced ITT (registration, results, certificate, module test, re-test), Orientation, GMCS, the newsletter and report libraries, ICAI Tube, Live TV, contact and branch contacts.
+
+- Build: `python3 tools/build_website.py`. Shared parts and the home page are in that file, inner pages in `tools/website_pages.py`, and the page text in `tools/website_content.json` (taken from the reference site, bangaloreicai.org and bengaluru.icai.org).
+- Images are stored in `public/website/img/` (resized copies), so nothing loads from the old sites.
+- Upcoming events come from the portal's events file, and Register buttons open the portal.
+- Committee phone numbers and home addresses are left out on purpose. Contact and Live TV forms open the visitor's email app.
+- The registration portal is a separate app and is not changed by the website build.
 
 ## Brand
 

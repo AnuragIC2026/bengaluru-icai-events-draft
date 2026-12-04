@@ -7,6 +7,7 @@ All content is taken from bangaloreicai.org, bengaluru.icai.org and the branch's
 """
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,19 +68,25 @@ def ic(name, cls=''):
 
 
 # ---------- content ----------
+# Main menu. Each entry: (label, key, [(text, href) or ('#', heading)], wide)
 MENU = [
-    ('About', 'about', [('About the branch', 'about.html'), ('Managing Committee', 'committee.html'),
-                        ("Chairperson's desk", f'{OLD}/home/chairman_desk'), ('SIRC of ICAI', 'http://sircoficai.org/')]),
-    ('Members', 'members', [('Events and CPE', 'index.html#events'), ('Event registration', PORTAL), ('Know your CPE hours', 'https://cpe.icai.org/'),
-                            ('Tax Clinic', f'{OLD}/ca/taxclinic'), ('Career counselling', f'{OLD}/career/counselling'),
-                            ('Become a branch member', f'{OLD}/ca/become_blore_branch_member'), ('Management Development', f'{OLD}/home/mdp')]),
-    ('Students', 'students', [('SICASA events', f'{OLD}/sicasa/calenderEvents'), ('IT Training (ITT)', f'{OLD}/student/training'),
-                              ('Advanced ITT', f'{OLD}/student/aitTraining'), ('Orientation Course', f'{OLD}/home/orientation_course'),
-                              ('GMCS I and II', f'{OLD}/home/gmcs'), ('Find a mentor', 'http://mentors.bangaloreicai.org/'),
-                              ('ICAI forms', 'https://icai.org/new_post.html?post_id=721&c_id=120')]),
-    ('Resources', 'resources', [('Notice board', 'index.html#notices'), ('Newsletter', f'{OLD}/home/newsLetterDetails?id=12088'),
-                                ('E-book', 'http://ebook.bangaloreicai.org/'), ('Live TV', f'{OLD}/home/livetv'), ('ICAI TV', 'https://icaitv.com/'),
-                                ('Job portal', 'http://jobportal.bangaloreicai.org/'), ('Find a CA', 'http://canetworking.bangaloreicai.org/')]),
+    ('About', 'about', [('About the branch', 'about.html'), ('Managing Committee', 'committee.html'), ('Roll of Honour', 'roll-of-honour.html'),
+                        ("Chairperson's desk", 'chairperson.html'), ('Media corner', 'media.html'), ('Gallery', 'gallery.html')], False),
+    ('Members', 'members', [('Members events', 'member-events.html'), ('Register for an event', PORTAL), ('Know your CPE hours', 'https://cpe.icai.org/'),
+                            ('Management Development (MDP)', 'mdp.html'), ('Finance for Non-Finance Executives', 'fnfe.html'), ('Member courses', 'member-courses.html'),
+                            ('All forms', 'https://icai.org/new_post.html?post_id=1564&c_id=89'), ('E-payment terms', 'payment-terms.html')], False),
+    ('Students', 'students', [('#', 'SICASA'), ('About SICASA', 'sicasa.html'), ("SICASA Chairman's message", 'sicasa-message.html'), ('SICASA newsletters', 'sicasa-newsletters.html'),
+                              ('Students events', 'student-events.html'), ('E-book', 'http://ebook.bangaloreicai.org/'), ('CA course', 'https://www.icai.org/post.html?post_id=254&c_id=109'),
+                              ('Student forms', 'https://icai.org/new_post.html?post_id=721&c_id=120'),
+                              ('#', 'Courses'), ('IT Training (ITT)', 'itt.html'), ('Advanced ITT', 'advanced-itt.html'), ('Orientation Course', 'orientation.html'),
+                              ('GMCS I and II', 'gmcs.html'), ('Online registration portal', 'https://www.icaionlineregistration.org/'), ('Registration letter', 'http://sircoficai.org/students/index.html'),
+                              ('#', 'ITT and Advanced ITT'), ('ITT registration', 'itt-registration.html'), ('ITT results', 'itt-results.html'), ('ITT certificate', 'itt-certificate.html'),
+                              ('ITT module test and exam', 'itt-module-test.html'), ('Advanced ITT registration', 'ait-registration.html'), ('Advanced ITT re-test', 'ait-retest.html'),
+                              ('Advanced ITT certificate', 'ait-certificate.html')], True),
+    ('Resources', 'resources', [('Branch newsletters', 'newsletters.html'), ('ICAI Tube', 'icai-tube.html'), ('Live TV', 'live-tv.html'),
+                                ('Background materials', 'background-materials.html'), ('Annual reports', 'annual-reports.html'), ('Activity reports', 'activity-reports.html'),
+                                ('Job portal', 'http://jobportal.bangaloreicai.org/'), ('Find a CA', 'http://canetworking.bangaloreicai.org/')], False),
+    ('Contact', 'contact', [('Contact us', 'contact.html'), ('Branch contacts', 'branch-contacts.html')], False),
 ]
 
 NOTICES = [
@@ -93,10 +100,10 @@ NOTICES = [
 ]
 
 COURSES = [
-    ('IT Training (ITT)', '₹6,500', 'The 100 hour ICITSS IT course with module tests', f'{OLD}/student/training'),
-    ('Advanced ITT', '₹7,500', 'ERP audit, IT controls, Excel for audit, databases', f'{OLD}/student/aitTraining'),
-    ('Orientation Course', '₹7,000', 'Soft skills and orientation before articleship', f'{OLD}/home/orientation_course'),
-    ('GMCS I and II', '₹7,000', 'Management and communication skills before qualifying', f'{OLD}/home/gmcs'),
+    ('IT Training (ITT)', '₹6,500', 'The 100 hour ICITSS IT course with module tests', 'itt.html'),
+    ('Advanced ITT', '₹7,500', 'ERP audit, IT controls, Excel for audit, databases', 'advanced-itt.html'),
+    ('Orientation Course', '₹7,000', 'Soft skills and orientation before articleship', 'orientation.html'),
+    ('GMCS I and II', '₹7,000', 'Management and communication skills before qualifying', 'gmcs.html'),
 ]
 
 HELP = {
@@ -105,23 +112,23 @@ HELP = {
         ('award', 'Know your CPE hours', 'Check your credits on the ICAI portal', 'https://cpe.icai.org/'),
         ('badge', 'Generate a UDIN', 'Create and verify document numbers', 'https://udin.icai.org/'),
         ('monitor', 'Self Service Portal', 'ICAI services for members and firms', 'https://eservices.icai.org/'),
-        ('users', 'Join a study circle', 'Regular CPE meetings on current topics', f'{OLD}/member/events'),
+        ('users', 'Join a study circle', 'Regular CPE meetings on current topics', 'member-events.html'),
         ('userplus', 'Become a branch member', 'For CAs from other branches working here', f'{OLD}/ca/become_blore_branch_member'),
     ]),
     'student': ("I'm a student", [
-        ('cap', 'SICASA events', 'Seminars and programmes for students', f'{OLD}/sicasa/calenderEvents'),
-        ('laptop', 'IT Training (ITT)', '15 days, ₹6,500', f'{OLD}/student/training'),
-        ('cpu', 'Advanced ITT', '15 days, ₹7,500', f'{OLD}/student/aitTraining'),
-        ('compass', 'Orientation Course', '15 days, ₹7,000', f'{OLD}/home/orientation_course'),
-        ('mic', 'GMCS I and II', '15 days, ₹7,000', f'{OLD}/home/gmcs'),
+        ('cap', 'SICASA events', 'Seminars and programmes for students', 'student-events.html'),
+        ('laptop', 'IT Training (ITT)', '15 days, ₹6,500', 'itt.html'),
+        ('cpu', 'Advanced ITT', '15 days, ₹7,500', 'advanced-itt.html'),
+        ('compass', 'Orientation Course', '15 days, ₹7,000', 'orientation.html'),
+        ('mic', 'GMCS I and II', '15 days, ₹7,000', 'gmcs.html'),
         ('heart', 'Find a mentor', 'Guidance from experienced CAs', 'http://mentors.bangaloreicai.org/'),
     ]),
     'other': ('Everyone else', [
         ('compass', 'Career counselling', 'Learn about becoming a CA', f'{OLD}/career/counselling'),
         ('scale', 'Tax Clinic', 'Free answers on income tax, GST and customs', f'{OLD}/ca/taxclinic'),
         ('search', 'Find a CA', 'Search members by area and specialisation', 'http://canetworking.bangaloreicai.org/'),
-        ('trend', 'Management Development', 'Programmes for corporates and executives', f'{OLD}/home/mdp'),
-        ('calc', 'Finance for Non-Finance Executives', 'Weekend course for professionals', f'{OLD}/home/fnfe'),
+        ('trend', 'Management Development', 'Programmes for corporates and executives', 'mdp.html'),
+        ('calc', 'Finance for Non-Finance Executives', 'Weekend course for professionals', 'fnfe.html'),
         ('briefcase', 'Job portal', 'Articleship, assistant and qualified CA roles', 'http://jobportal.bangaloreicai.org/'),
     ]),
 }
@@ -152,7 +159,9 @@ ABOUT = [
 ]
 
 
-PHOTOS = {'Kavitha Paramesh': 'img/kavitha-paramesh-sq.jpg'}
+PHOTOS = {'Kavitha Paramesh': 'img/kavitha-paramesh-sq.jpg', 'Tuppad Virupakshappa Muppanna': 'img/people/chatgpt-image-jun-30-2026-03_46_18-pm.jpg',
+          'Shripad Hulgol Narayan': 'img/people/chatgpt-image-jun-30-2026-03_48_02-pm.jpg', 'Nischal Reniguntla Badarinath': 'img/people/chatgpt-image-jun-30-2026-03_50_29-pm.jpg',
+          'Vinod Garg': 'img/people/chatgpt-image-jun-30-2026-03_59_07-pm.jpg'}
 
 
 def avatar(name):
@@ -191,18 +200,16 @@ def head(title, desc):
 
 def topbar(active):
     items = []
-    for label, key, links in MENU:
-        drop = ''.join(f'<li><a href="{e(h)}">{e(t)}</a></li>' for t, h in links)
+    for label, key, links, wide in MENU:
+        drop = ''.join(f'<li class="drop-h">{e(h)}</li>' if t == '#' else f'<li><a href="{e(h)}">{e(t)}</a></li>' for t, h in links)
         cur = ' aria-current="page"' if key == active else ''
-        items.append(f'<li class="has-drop"><button class="nav-top" type="button" aria-expanded="false"{cur}>{label}{ic("chev")}</button><ul class="drop">{drop}</ul></li>')
-    cur = ' aria-current="page"' if active == 'contact' else ''
-    items.append(f'<li><a class="nav-top" href="contact.html"{cur}>Contact</a></li>')
+        items.append(f'<li class="has-drop{" wide-li" if wide else ""}"><button class="nav-top" type="button" aria-expanded="false"{cur}>{label}{ic("chev")}</button><ul class="drop{" wide" if wide else ""}">{drop}</ul></li>')
     return f'''
 <div class="util"><div class="wrap">
   <div class="util-l"><a href="tel:+918043944868">{ic("phone")}080 4394 4868</a><a href="mailto:bengaluru@icai.org">{ic("mail")}bengaluru@icai.org</a></div>
   <div class="util-r">
     <a href="index.html#events">Upcoming events <span class="badge" data-count="open">0</span></a>
-    <a href="{OLD}/home/livetv">{ic("tv")}Live TV</a>
+    <a href="live-tv.html">{ic("tv")}Live TV</a>
     <a href="http://jobportal.bangaloreicai.org/">{ic("briefcase")}Job portal</a>
     <a class="ssp" href="https://eservices.icai.org/">{ic("login")}SSP Login</a>
     <span class="soc"><a href="https://www.facebook.com/bangaloreicai/" aria-label="Facebook">{ic("fb")}</a><a href="https://www.youtube.com/channel/UC3P24xZySPcyEz3YJmw3qQQ" aria-label="YouTube">{ic("yt")}</a></span>
@@ -226,10 +233,9 @@ def topbar(active):
 
 
 def footer():
-    quick = [('About the branch', 'about.html'), ('Managing Committee', 'committee.html'), ('Event registration', PORTAL),
-             ('Newsletter', f'{OLD}/home/newsLetterDetails?id=12088'), ('Grievance cell', f'{OLD}/home/suggestion'), ('Contact us', 'contact.html')]
-    more = [('SSP Login', 'https://eservices.icai.org/'), ('Live TV', f'{OLD}/home/livetv'), ('Job portal', 'http://jobportal.bangaloreicai.org/'),
-            ('E-book', 'http://ebook.bangaloreicai.org/'), ('ICAI TV', 'https://icaitv.com/'), ('SIRC of ICAI', 'http://sircoficai.org/')]
+    quick = [('About the branch', 'about.html'), ('Managing Committee', 'committee.html'), ('Event registration', PORTAL), ('Gallery', 'gallery.html'), ('Branch newsletters', 'newsletters.html'), ('Grievance cell', f'{OLD}/home/suggestion'), ('Contact us', 'contact.html')]
+    more = [('Branch contacts', 'branch-contacts.html'), ('E-payment terms', 'payment-terms.html'), ('Privacy policy', 'privacy-policy.html'),
+            ('Cancellation policy', 'cancellation-policy.html'), ('Refund policy', 'refund-policy.html'), ('SIRC of ICAI', 'http://sircoficai.org/')]
     li = lambda xs: ''.join(f'<li><a href="{e(h)}">{e(t)}</a></li>' for t, h in xs)
     return f'''
 <footer class="foot">
@@ -309,7 +315,7 @@ def home():
           <span class="s-kick">Branch newsletter</span>
           <p class="s-title">The November 2026 issue is out</p>
           <p class="s-text">Read this month's branch newsletter, or browse past issues.</p>
-          <div class="s-btns"><a class="btn btn-grad" href="{OLD}/home/newsLetterDetails?id=12088">Read the newsletter</a><a class="btn btn-glass" href="{OLD}/home/newsLetterDetails?id=12088">Past issues</a></div>
+          <div class="s-btns"><a class="btn btn-grad" href="{OLD}/home/newsLetterDetails?id=12088">Read the newsletter</a><a class="btn btn-glass" href="newsletters.html">Past issues</a></div>
         </div>
         <div class="art" aria-hidden="true">
           <div class="cover cover-1 glass"><small>Branch newsletter</small><b>October</b><i>2026</i><div class="bars"><span></span><span></span><span></span></div></div>
@@ -339,7 +345,7 @@ def home():
           <div class="s-btns"><a class="btn btn-grad" href="committee.html">Meet the committee</a><a class="btn btn-glass" href="https://www.youtube.com/watch?v=8fpXksWP5gw">Watch the investiture</a></div>
         </div>
         <div class="art" aria-hidden="true"><div class="team">
-          <span class="av av-sm av-1">TM</span><span class="av av-sm av-2">SN</span><span class="av av-lg has-photo"><img src="img/kavitha-paramesh-sq.jpg" alt="" width="320" height="320" loading="lazy"></span><span class="av av-sm av-3">NB</span><span class="av av-sm av-4">VG</span>
+          <span class="av av-sm av-1 has-photo"><img src="img/people/chatgpt-image-jun-30-2026-03_46_18-pm.jpg" alt="" width="720" height="588" loading="lazy"></span><span class="av av-sm av-2 has-photo"><img src="img/people/chatgpt-image-jun-30-2026-03_48_02-pm.jpg" alt="" width="720" height="588" loading="lazy"></span><span class="av av-lg has-photo"><img src="img/kavitha-paramesh-sq.jpg" alt="" width="320" height="320" loading="lazy"></span><span class="av av-sm av-3 has-photo"><img src="img/people/chatgpt-image-jun-30-2026-03_50_29-pm.jpg" alt="" width="720" height="588" loading="lazy"></span><span class="av av-sm av-4 has-photo"><img src="img/people/chatgpt-image-jun-30-2026-03_59_07-pm.jpg" alt="" width="720" height="588" loading="lazy"></span>
         </div></div>
       </div>
     </div>
@@ -365,6 +371,21 @@ def home():
       <div class="help-tabs" role="tablist" aria-label="Who are you" data-tabs>{"".join(tabs)}</div>
     </div>
     <div>{"".join(tasks)}</div>
+  </div>
+</section>
+
+<section class="welcome" aria-labelledby="wl-h">
+  <div class="wrap story">
+    <div class="story-photos">
+      <figure class="ph-a"><img src="img/branch-office-bearers.jpg" alt="Office bearers of the branch outside the branch building" width="1000" height="890" loading="lazy"><figcaption>Office bearers outside the branch building</figcaption></figure>
+      <figure class="ph-b"><img src="img/icai-bhawan.jpg" alt="ICAI Bhawan, the branch building in Vasanth Nagar" width="760" height="741" loading="lazy"></figure>
+    </div>
+    <div class="prose">
+      <span class="rule" aria-hidden="true"></span><h2 id="wl-h">Welcome to ICAI Bengaluru Branch (SIRC)</h2>
+      <p>The Bengaluru Branch of the Institute of Chartered Accountants of India was set up on 1 April 1962. From an initial membership of 110, it has grown into the largest branch of ICAI, with over 20,000 members and more than 40,000 Chartered Accountancy students.</p>
+      <p>The branch works under the Southern India Regional Council (SIRC), Chennai, and runs conferences, seminars, workshops and study circle meetings all year round.</p>
+      <div class="s-btns"><a class="btn btn-primary" href="about.html">Know more about the branch</a><a class="btn btn-ghost" href="roll-of-honour.html">Roll of Honour</a></div>
+    </div>
   </div>
 </section>
 
@@ -401,7 +422,7 @@ def home():
       <small id="chair-h">From the Chairperson</small>
       <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
       <p class="who"><b>CA. Kavitha Paramesh</b>, Chairperson, 2026-27</p>
-      <div class="s-btns"><a class="btn btn-light" href="{OLD}/home/chairman_desk">Chairperson's message</a><a class="btn btn-outline-light" href="committee.html">Meet the committee</a></div>
+      <div class="s-btns"><a class="btn btn-light" href="chairperson.html">Chairperson's message</a><a class="btn btn-outline-light" href="committee.html">Meet the committee</a></div>
     </div>
   </div>
 </section>
@@ -449,105 +470,11 @@ def home():
     page('index.html', f'{BRANCH} | {INST}', 'The largest branch of ICAI: seminars, study circles, CPE, student courses and notices for chartered accountants in Bengaluru.', 'home', body, events=True)
 
 
-def band(title, crumb, intro):
-    return f'''<div class="band"><div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>{e(crumb)}</span></nav><h1>{e(title)}</h1><p>{e(intro)}</p></div></div>'''
-
-
-def about():
-    prose = ''.join(f'<p>{e(p)}</p>' for p in ABOUT)
-    do = [('cal', 'Seminars and conferences', 'One day and half day programmes on current areas of practice.', 'index.html#events'),
-          ('users', 'Study circles', 'Regular CPE meetings on current topics.', f'{OLD}/member/events'),
-          ('cap', 'Student training', 'ITT, Advanced ITT, Orientation and GMCS courses at the branch centres.', f'{OLD}/student/training'),
-          ('heart', 'SICASA', 'Seminars and programmes for CA students.', f'{OLD}/sicasa/calenderEvents'),
-          ('compass', 'Career counselling', 'Sessions in schools and colleges about the CA course.', f'{OLD}/career/counselling'),
-          ('scale', 'Tax Clinic', 'Free answers on income tax, GST and customs.', f'{OLD}/ca/taxclinic')]
-    cards = ''.join(f'<a class="task" href="{e(h)}"><span class="ic">{ic(icon)}</span><span><b>{e(t)}</b><small>{e(s)}</small></span></a>' for icon, t, s, h in do)
-    centres = ''.join(f'<div class="centre"><span class="pin">{ic("pin")}</span><h3>{e(n)}</h3><p>{e(a)}</p><a class="more" href="{e(m)}">Get directions {ic("right")}</a></div>' for n, a, _, m in CENTRES)
-    body = band('About the branch', 'About the branch', 'The largest branch of ICAI, serving chartered accountants and CA students in Bengaluru since 1962.') + f'''
-<section aria-labelledby="hist-h"><div class="wrap split">
-  <div><span class="rule" aria-hidden="true"></span><h2 id="hist-h">Our story</h2><div class="prose" style="margin-top:18px">{prose}</div></div>
-  <ul class="facts" aria-label="Key facts">
-    <li><b>1962</b><span>Set up on 1 April 1962</span></li>
-    <li><b>110</b><span>Members when the branch started</span></li>
-    <li><b>20,000+</b><span>Members today</span></li>
-    <li><b>40,000+</b><span>Chartered Accountancy students</span></li>
-    <li><b>SIRC</b><span>Works under the Southern India Regional Council, Chennai</span></li>
-  </ul>
-</div></section>
-<section class="events-sec" aria-labelledby="do-h"><div class="wrap">
-  <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="do-h">What the branch does</h2><p>Learning and support for members, students and the public.</p></div></div>
-  <div class="do">{cards}</div>
-</div></section>
-<section aria-labelledby="ce-h"><div class="wrap">
-  <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ce-h">Our centres</h2></div><a class="more" href="contact.html">Contact the branch {ic("right")}</a></div>
-  <div class="centres">{centres}</div>
-</div></section>'''
-    page('about.html', f'About the branch | {BRANCH}', 'History of ICAI Bengaluru Branch (SIRC), set up in 1962, and what it does for members and students.', 'about', body)
-
-
-def committee():
-    bear = ''.join(f'<div class="person">{avatar(n)}<b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in BEARERS)
-    mem = ''.join(f'<div class="person">{avatar(n)}<b>CA. {e(n)}</b><span>{e(r)}</span></div>' for n, r in MEMBERS)
-    body = band('Managing Committee, 2026-27', 'Managing Committee', 'The elected committee that runs the branch, its programmes and its services for the year.') + f'''
-<section class="chair compact" aria-labelledby="chair-h">
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="wrap">
-    <div class="chair-av has-photo" aria-hidden="true"><img src="img/kavitha-paramesh.jpg" alt="" width="560" height="700" loading="lazy"></div>
-    <div class="chair-card glass">
-      <small id="chair-h">Chairperson, 2026-27</small>
-      <blockquote>Work is accomplished through effort, not by wishing alone.</blockquote>
-      <p class="who"><b>CA. Kavitha Paramesh</b></p>
-      <div class="s-btns"><a class="btn btn-light" href="{OLD}/home/chairman_desk">Chairperson's message</a><a class="btn btn-outline-light" href="https://www.youtube.com/watch?v=8fpXksWP5gw">Watch the investiture</a></div>
-    </div>
-  </div>
-</section>
-<section aria-labelledby="ob-h"><div class="wrap">
-  <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ob-h">Office bearers</h2></div></div>
-  <div class="people">{bear}</div>
-</div></section>
-<section class="people-sec" aria-labelledby="mm-h"><div class="wrap">
-  <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="mm-h">Committee members</h2></div></div>
-  <div class="people">{mem}</div>
-  <p class="people-note">Names and roles as listed by ICAI on <a href="https://bengaluru.icai.org/ClntAbout/Office_Bearers">bengaluru.icai.org</a>. Photos will be added once the branch shares them.</p>
-</div></section>'''
-    page('committee.html', f'Managing Committee | {BRANCH}', 'Office bearers and members of the Managing Committee of ICAI Bengaluru Branch (SIRC) for 2026-27.', 'about', body)
-
-
-def contact():
-    centres = ''.join(f'<div class="centre"><span class="pin">{ic("pin")}</span><h3>{e(n)}</h3><p>{e(a)}</p>{f'<p>{e(d)}</p>' if d else ''}<a class="more" href="{e(m)}">Get directions {ic("right")}</a></div>' for n, a, d, m in CENTRES)
-    body = band('Contact the branch', 'Contact', 'Call, email or visit us. For questions about an ICAI service, eSahaayataa is often the quickest way.') + f'''
-<section aria-labelledby="c-h"><div class="wrap contact-grid">
-  <div class="card">
-    <h3 id="c-h">Main office</h3>
-    <ul class="cinfo">
-      <li>{ic("pin")}<span><b>ICAI Bhawan</b>16/O Millers Tank Bed Area, Vasanth Nagar, Bengaluru 560052</span></li>
-      <li>{ic("phone")}<span><b>Phone</b><a href="tel:+918043944868">080 4394 4868</a> / 876</span></li>
-      <li>{ic("mail")}<span><b>Email</b><a href="mailto:bengaluru@icai.org">bengaluru@icai.org</a></span></li>
-      <li>{ic("clock")}<span><b>Before you visit</b>Please call ahead to check office timings and holidays.</span></li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>Other ways to reach us</h3>
-    <ul class="helpl">
-      <li><a href="https://help.icai.org/">{ic("help")}Raise a query on eSahaayataa</a></li>
-      <li><a href="https://icai-call-sahayata.icai.org/">{ic("headset")}ICAI Call Sahayata</a></li>
-      <li><a href="{OLD}/home/suggestion">{ic("file")}Grievance cell</a></li>
-      <li><a href="mailto:blrprogrammes@icai.org">{ic("mail")}Programmes and newsletter: blrprogrammes@icai.org</a></li>
-      <li><a href="mailto:blrcareercounseling@gmail.com">{ic("compass")}Career counselling: blrcareercounseling@gmail.com</a></li>
-    </ul>
-  </div>
-</div></section>
-<section class="events-sec" aria-labelledby="ce-h"><div class="wrap">
-  <div class="sec-head"><div><span class="rule" aria-hidden="true"></span><h2 id="ce-h">Our centres</h2><p>Open Google Maps for directions to each centre.</p></div></div>
-  <div class="centres">{centres}</div>
-</div></section>'''
-    page('contact.html', f'Contact | {BRANCH}', 'Address, phone, email and centres of ICAI Bengaluru Branch (SIRC).', 'contact', body)
-
+# Inner pages live in website_pages.py and share the helpers above.
+exec((Path(__file__).with_name('website_pages.py')).read_text())
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     home()
-    about()
-    committee()
-    contact()
+    build_inner()
     print('built', sorted(p.name for p in OUT.glob('*.html')))
