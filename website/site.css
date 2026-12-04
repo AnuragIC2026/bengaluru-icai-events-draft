@@ -431,6 +431,14 @@ section { padding: 84px 0; position: relative; }
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- responsive ---------- */
+/* real photos */
+.has-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; border-radius: inherit; }
+.p-av.has-photo, .av-lg.has-photo { background: #fff; padding: 0; overflow: visible; }
+.av-lg.has-photo { border: 3px solid rgba(255,255,255,.85); }
+.chair-av.has-photo { background: #fff; padding: 0; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 30px 60px -28px rgba(0,0,0,.6); }
+.banner { margin: 0; width: 100%; max-width: 600px; padding: 10px; border-radius: 22px; animation: bob3 7s ease-in-out infinite; }
+.banner img { width: 100%; height: auto; display: block; border-radius: 14px; }
+
 @media (max-width: 1280px) {
   .brand { flex: 0 1 auto; }
   .nav, .head-cta { display: none; }
